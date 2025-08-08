@@ -1,0 +1,134 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  password      String
+  role          UserRole @default(USER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  subscription  Subscription?
+  graphics      Graphic[]
+  streamingSessions StreamingSession[]
+  obsConfigs    ObsConfig[]
+  
+  @@map("users")
+}
+
+model Subscription {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  plan          SubscriptionPlan
+  status        SubscriptionStatus @default(ACTIVE)
+  startDate     DateTime @default(now())
+  endDate       DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("subscriptions")
+}
+
+model Graphic {
+  id            String   @id @default(cuid())
+  name          String
+  type          GraphicType
+  content       String   // JSON content for the graphic
+  thumbnail     String?  // URL to thumbnail image
+  isActive      Boolean  @default(true)
+  userId        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("graphics")
+}
+
+model StreamingSession {
+  id            String   @id @default(cuid())
+  title         String
+  status        SessionStatus @default(OFFLINE)
+  streamKey     String?
+  serverUrl     String?
+  userId        String
+  startedAt     DateTime?
+  endedAt       DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("streaming_sessions")
+}
+
+model ObsConfig {
+  id            String   @id @default(cuid())
+  name          String
+  host          String
+  port          Int
+  password      String?
+  userId        String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("obs_configs")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum SubscriptionPlan {
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  SUSPENDED
+}
+
+enum GraphicType {
+  LOWER_THIRD
+  TICKER
+  SCOREBOARD
+  ALERT
+  OVERLAY
+  TEMPLATE
+}
+
+enum SessionStatus {
+  OFFLINE
+  LIVE
+  ENDED
+  ERROR
+}
