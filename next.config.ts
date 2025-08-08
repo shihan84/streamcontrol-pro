@@ -20,6 +20,20 @@ const nextConfig: NextConfig = {
     // 构建时忽略ESLint错误
     ignoreDuringBuilds: true,
   },
+  // Production optimizations
+  output: 'standalone',
+  compress: true,
+  poweredByHeader: false,
+  generateEtags: false,
+  httpAgentOptions: {
+    keepAlive: true,
+  },
+  experimental: {
+    // Optimize images
+    images: {
+      allowFutureImage: true,
+    },
+  },
 };
 
 export default nextConfig;
